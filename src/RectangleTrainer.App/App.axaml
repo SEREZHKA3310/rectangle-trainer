@@ -1,0 +1,68 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RectangleTrainer.App.App">
+  <Application.Styles>
+    <FluentTheme/>
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource PageBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="18"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource RuleBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="20"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource ActionBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource ActionInkBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}"/>
+      <Setter Property="Padding" Value="21,9"/>
+    </Style>
+    <Style Selector="Button.heroAction">
+      <Setter Property="Background" Value="#80EBDD"/><Setter Property="Foreground" Value="#122C3E"/>
+      <Setter Property="BorderBrush" Value="#80EBDD"/><Setter Property="FontSize" Value="17"/>
+      <Setter Property="Padding" Value="24,11"/>
+    </Style>
+    <Style Selector="Button.heroAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#A8F3E9"/>
+      <Setter Property="BorderBrush" Value="#A8F3E9"/>
+      <Setter Property="Foreground" Value="#122C3E"/>
+    </Style>
+    <Style Selector="Button.heroAction:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#52D4C4"/>
+      <Setter Property="BorderBrush" Value="#52D4C4"/>
+      <Setter Property="Foreground" Value="#122C3E"/>
+    </Style>
+    <Style Selector="Button.cardChoice">
+      <Setter Property="CornerRadius" Value="12"/><Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="6,8"/>
+    </Style>
+    <Style Selector="Button.figureCard:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.figureCard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
+      <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+    </Style>
+    <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="8"/></Style>
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8"/></Style>
+  </Application.Styles>
+</Application>
