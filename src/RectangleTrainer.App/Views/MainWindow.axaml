@@ -1,0 +1,182 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:RectangleTrainer.App" x:Class="RectangleTrainer.App.MainWindow"
+        xmlns:vm="using:RectangleTrainer.App.ViewModels" x:DataType="vm:MainWindowViewModel" x:CompileBindings="True"
+        Title="Тренажёр определения периметра и площади прямоугольника"
+        Width="1020" Height="780" MinWidth="440" MinHeight="440" WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Border.feedback">
+      <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+    <Style Selector="Border.feedback TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ErrorInkBrush}"/>
+    </Style>
+    <Style Selector="Border.feedback.correct">
+      <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+    </Style>
+    <Style Selector="Border.feedback.correct TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessInkBrush}"/>
+    </Style>
+    <Style Selector="Border.progressSegment">
+      <Setter Property="Background" Value="{DynamicResource RuleBrush}"/>
+    </Style>
+    <Style Selector="Border.progressSegment.reached">
+      <Setter Property="Background" Value="{DynamicResource ActionBrush}"/>
+    </Style>
+    <Style Selector="Border.progressSegment.current"><Setter Property="Opacity" Value=".65"/></Style>
+    <Style Selector="Button.figureCard">
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.figureTone1">
+      <Setter Property="Background" Value="{DynamicResource FigurePaper1}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource FigureRule1}"/>
+    </Style>
+    <Style Selector="Button.figureTone1 local|GeometryPreview">
+      <Setter Property="Tint" Value="{DynamicResource FigureTint1}"/>
+    </Style>
+    <Style Selector="Button.figureTone2">
+      <Setter Property="Background" Value="{DynamicResource FigurePaper2}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource FigureRule2}"/>
+    </Style>
+    <Style Selector="Button.figureTone2 local|GeometryPreview">
+      <Setter Property="Tint" Value="{DynamicResource FigureTint2}"/>
+    </Style>
+    <Style Selector="Button.figureTone3">
+      <Setter Property="Background" Value="{DynamicResource FigurePaper3}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource FigureRule3}"/>
+    </Style>
+    <Style Selector="Button.figureTone3 local|GeometryPreview">
+      <Setter Property="Tint" Value="{DynamicResource FigureTint3}"/>
+    </Style>
+    <Style Selector="Button.figureCard.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="BorderThickness" Value="3"/>
+    </Style>
+    <Style Selector="Button.answerCard">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource RuleBrush}"/>
+    </Style>
+    <Style Selector="Button.answerCard.assigned">
+      <Setter Property="Background" Value="{DynamicResource SelectionBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+      <Grid x:Name="TopBar" MaxWidth="1040" Margin="16,0" Height="60" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <Border Width="32" Height="32" Background="#1A374B" CornerRadius="8" VerticalAlignment="Center">
+          <Canvas Width="24" Height="24">
+            <Rectangle Canvas.Left="10" Canvas.Top="3" Width="10" Height="10" Fill="#FFC65C"/>
+            <Rectangle Canvas.Left="3" Canvas.Top="9" Width="15" Height="11" Fill="#62E7D4" Stroke="#193547" StrokeThickness="1.5"/>
+          </Canvas>
+        </Border>
+        <TextBlock Grid.Column="1" Text="Геометрия" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
+        <Button Grid.Column="2" x:Name="SettingsButton" Content="Настройки" Click="Settings_Click" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+
+    <TextBlock Grid.Row="1" x:Name="StorageMessage" Text="{Binding StorageMessage}" IsVisible="{Binding ShowStorageMessage}" Margin="14,3"/>
+    <ScrollViewer Grid.Row="2" x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Panel x:Name="Body" Margin="26,22" MaxWidth="1000">
+        <StackPanel x:Name="Home" IsVisible="{Binding IsHome}" Spacing="16">
+          <Border Background="#183449" CornerRadius="21" Padding="24">
+            <Grid x:Name="HeroGrid" ColumnDefinitions="6*,5*" ColumnSpacing="16">
+              <StackPanel Spacing="12" VerticalAlignment="Center">
+                <TextBlock x:Name="HomeMode" Text="{Binding ModeName}" Foreground="#85E9D9" FontSize="14" FontWeight="SemiBold"/>
+                <TextBlock Text="Периметр&#10;и площадь" Foreground="#F8FCFF" FontSize="40" FontWeight="Bold" LineHeight="46"/>
+                <TextBlock Text="Изменяйте фигуры и находите пары. Один уровень — пять заданий на клетчатом поле." Foreground="#D0DFE8" MaxWidth="400" HorizontalAlignment="Left" FontSize="16"/>
+                <Button x:Name="PlayButton" Command="{Binding StartCommand}" Classes="heroAction" Margin="0,4,0,0" Content="Играть"/>
+              </StackPanel>
+              <local:GeometryPreview x:Name="HeroArt" Grid.Column="1" Cover="True" MinHeight="204" IsHitTestVisible="False"/>
+            </Grid>
+          </Border>
+          <TextBlock Text="Что предстоит сделать" Classes="section" Margin="2,4,0,0"/>
+          <Grid x:Name="IntroGrid" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
+            <Border Classes="card"><StackPanel Spacing="8">
+              <Border Width="32" Height="5" CornerRadius="2" Background="#1599D6" HorizontalAlignment="Left"/>
+              <TextBlock Text="Изменить прямоугольник" Classes="section"/>
+              <TextBlock Classes="caption" Text="Тяните за точки или стороны, пока площадь или периметр не достигнут цели."/>
+            </StackPanel></Border>
+            <Border x:Name="MatchIntro" Classes="card" Grid.Column="1"><StackPanel Spacing="8">
+              <Border Width="32" Height="5" CornerRadius="2" Background="#E99E3A" HorizontalAlignment="Left"/>
+              <TextBlock Text="Собрать три пары" Classes="section"/>
+              <TextBlock Classes="caption" Text="Вычислите значение для каждой фигуры и выберите соответствующую карточку ответа."/>
+            </StackPanel></Border>
+          </Grid>
+        </StackPanel>
+
+        <StackPanel x:Name="Game" IsVisible="{Binding IsPlaying}" Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <TextBlock x:Name="StageCounter" Text="{Binding StageCounter}" FontWeight="Bold" VerticalAlignment="Center"/>
+            <Grid x:Name="ProgressTrack" Grid.Column="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="5" Height="7" VerticalAlignment="Center"/>
+            <TextBlock x:Name="GameMode" Text="{Binding ModeName}" Grid.Column="2" Classes="caption" VerticalAlignment="Center"/>
+          </Grid>
+          <Border x:Name="StageHeader" Classes="card">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="StageKind" Text="{Binding StageKind}" Classes="caption"/>
+              <TextBlock x:Name="TaskTitle" Text="{Binding TaskTitle}" FontSize="26" FontWeight="Bold"/>
+              <TextBlock x:Name="TaskSubtitle" Text="{Binding TaskSubtitle}" Classes="caption"/>
+            </StackPanel>
+          </Border>
+
+          <Grid x:Name="ResizePanel" IsVisible="{Binding IsResize}" ColumnDefinitions="5*,3*" ColumnSpacing="12" RowSpacing="12">
+            <Border Classes="card" Padding="0" ClipToBounds="True">
+              <local:RectangleDrawing x:Name="Drawing" AccentColor="{Binding AccentColor}" Measurement="{Binding Measurement}" Dark="{Binding Dark}" Figure="{Binding Rectangle}" Focusable="True" Height="270" AutomationProperties.Name="Прямоугольник на сетке"/>
+            </Border>
+            <Border x:Name="ResizeInfo" Grid.Column="1" Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Управление фигурой" Classes="section"/>
+                <ComboBox x:Name="MeasureBox" SelectedIndex="{Binding MeasurementIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Способ перетаскивания">
+                  <ComboBoxItem Content="Перетаскивать за точки"/>
+                  <ComboBoxItem Content="Перетаскивать за стороны"/>
+                </ComboBox>
+                <TextBlock x:Name="CurrentSize" Text="{Binding CurrentSize}" FontWeight="SemiBold"/>
+                <StackPanel x:Name="Calculations" IsVisible="{Binding ShowCalculations}" Spacing="4">
+                  <TextBlock x:Name="CurrentArea" Text="{Binding CurrentArea}" Classes="caption"/>
+                  <TextBlock x:Name="CurrentPerimeter" Text="{Binding CurrentPerimeter}" Classes="caption"/>
+                  <TextBlock x:Name="GoalStatus" Text="{Binding GoalStatus}" FontWeight="SemiBold"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border x:Name="MatchPanel" IsVisible="{Binding IsMatch}" Classes="card" Padding="14">
+            <StackPanel x:Name="MatchContent" Spacing="9">
+              <Grid x:Name="FigureCards" ColumnDefinitions="*,*,*" ColumnSpacing="6"/>
+              <TextBlock Text="Варианты ответа" Classes="caption"/>
+              <Grid x:Name="AnswerCards" ColumnDefinitions="*,*,*" ColumnSpacing="6"/>
+              <WrapPanel>
+                <TextBox x:Name="AnswerBox" Text="{Binding AnswerInput, Mode=TwoWay}" Width="148" Margin="0,3,6,2" PlaceholderText="Введите число" AutomationProperties.Name="Число для выбранной фигуры"/>
+                <Button x:Name="AssignButton" Command="{Binding AssignTypedCommand}" Content="Назначить число" Margin="0,3,0,2"/>
+              </WrapPanel>
+              <TextBlock x:Name="InputMessage" Text="{Binding InputMessage}" IsVisible="{Binding ShowInputMessage}" Classes="caption"/>
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="ExplanationCard" IsVisible="{Binding ShowExplanation}" Classes="card" Padding="15,11">
+            <StackPanel Spacing="3">
+              <TextBlock x:Name="ExplanationTitle" Text="{Binding ExplanationTitle}" FontWeight="Bold"/>
+              <TextBlock x:Name="ExplanationText" Text="{Binding ExplanationText}" Classes="caption"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="FeedbackCard" Classes="feedback" Classes.correct="{Binding IsCorrect}" IsVisible="{Binding ShowFeedback}" CornerRadius="10" Padding="14,9">
+            <TextBlock x:Name="FeedbackText" Text="{Binding FeedbackText}" FontWeight="SemiBold"/>
+          </Border>
+          <WrapPanel>
+            <Button x:Name="CheckButton" Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}"
+                    IsVisible="{Binding ShowCheck}" Classes="primary" Content="Проверить" Margin="0,0,7,5"/>
+            <Button x:Name="NextButton" Content="{Binding NextLabel}" Command="{Binding NextCommand}" IsVisible="{Binding CanAdvance}" Classes="primary" Margin="0,0,7,5"/>
+          </WrapPanel>
+        </StackPanel>
+
+        <Border x:Name="Results" IsVisible="{Binding IsFinished}" Classes="card" Padding="26" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <Border Height="6" Width="56" Background="#27B3A6" CornerRadius="3" HorizontalAlignment="Left"/>
+            <TextBlock Text="Уровень пройден!" FontSize="34" FontWeight="Bold"/>
+            <TextBlock x:Name="ResultText" Text="{Binding ResultText}" FontSize="20"/>
+            <Button x:Name="AgainButton" Command="{Binding StartCommand}" Content="Играть снова" Classes="primary" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+      </Panel>
+    </ScrollViewer>
+  </Grid>
+</Window>

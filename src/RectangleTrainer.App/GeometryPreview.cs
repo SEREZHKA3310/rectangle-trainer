@@ -8,12 +8,28 @@ namespace RectangleTrainer.App;
 /// <summary>A schematic of the same kind of rectangle the player will manipulate.</summary>
 public sealed class GeometryPreview : Control
 {
-    public RectangleTask? Figure { get; set; }
-    public Color Tint { get; set; } = Color.Parse("#57DED3");
-    public int Columns { get; set; } = 9;
-    public int Rows { get; set; } = 7;
-    public bool Cover { get; set; }
-    public bool Dark { get; set; }
+    public static readonly StyledProperty<RectangleTask?> FigureProperty =
+        AvaloniaProperty.Register<GeometryPreview, RectangleTask?>(nameof(Figure));
+    public static readonly StyledProperty<Color> TintProperty =
+        AvaloniaProperty.Register<GeometryPreview, Color>(nameof(Tint), Color.Parse("#57DED3"));
+    public static readonly StyledProperty<int> ColumnsProperty =
+        AvaloniaProperty.Register<GeometryPreview, int>(nameof(Columns), 9);
+    public static readonly StyledProperty<int> RowsProperty =
+        AvaloniaProperty.Register<GeometryPreview, int>(nameof(Rows), 7);
+    public static readonly StyledProperty<bool> CoverProperty =
+        AvaloniaProperty.Register<GeometryPreview, bool>(nameof(Cover));
+    public static readonly StyledProperty<bool> DarkProperty =
+        AvaloniaProperty.Register<GeometryPreview, bool>(nameof(Dark));
+
+    static GeometryPreview() => AffectsRender<GeometryPreview>(
+        FigureProperty, TintProperty, ColumnsProperty, RowsProperty, CoverProperty, DarkProperty);
+
+    public RectangleTask? Figure { get => GetValue(FigureProperty); set => SetValue(FigureProperty, value); }
+    public Color Tint { get => GetValue(TintProperty); set => SetValue(TintProperty, value); }
+    public int Columns { get => GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+    public int Rows { get => GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
+    public bool Cover { get => GetValue(CoverProperty); set => SetValue(CoverProperty, value); }
+    public bool Dark { get => GetValue(DarkProperty); set => SetValue(DarkProperty, value); }
 
     public override void Render(DrawingContext ctx)
     {

@@ -1,15 +1,13 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
-using RectangleTrainer.Core;
 
 namespace RectangleTrainer.App;
 
 internal static class Appearance
 {
-    public static void Apply(Application application, AppSettings settings)
+    public static void Apply(Application application, bool dark, string accentColor)
     {
-        bool dark = settings.Theme == AppTheme.Dark;
         application.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         var resources = application.Resources;
         void Set(string key, string light, string night) =>
@@ -24,7 +22,20 @@ internal static class Appearance
         Set("ErrorBrush", "#FCE6DE", "#58352F");
         Set("ErrorInkBrush", "#823B24", "#FFCAAF");
 
-        var accent = Color.Parse(settings.AccentColor);
+        Set("FigurePaper1", "#E3F5F0", "#20403F");
+        SetFigureTint(1, "#087E82", "#6DE5D5");
+        Set("FigurePaper2", "#FFF0D7", "#433B2D");
+        SetFigureTint(2, "#A36413", "#FFC968");
+        Set("FigurePaper3", "#F1EAFB", "#39334E");
+        SetFigureTint(3, "#7655BD", "#C6A9FF");
+        void SetFigureTint(int index, string light, string night)
+        {
+            var tint = Color.Parse(dark ? night : light);
+            resources[$"FigureTint{index}"] = tint;
+            resources[$"FigureRule{index}"] = new SolidColorBrush(tint, .55);
+        }
+
+        var accent = Color.Parse(accentColor);
         var ink = ContrastInk(accent);
         resources["ActionBrush"] = new SolidColorBrush(accent);
         resources["ActionInkBrush"] = ink;

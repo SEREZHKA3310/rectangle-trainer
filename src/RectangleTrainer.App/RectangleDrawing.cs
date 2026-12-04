@@ -11,22 +11,29 @@ public sealed class RectangleDrawing : Control
 {
     private IPointer? _pointer;
     private GridDrag? _drag;
-    private MeasurementMode _measurement;
-    public GridRectangle? Figure { get; set; }
-    public bool Dark { get; set; }
-    public Color Accent { get; set; } = Color.Parse("#1599D6");
     public event Action<Handle, int, int>? Dragged;
 
-    public MeasurementMode Measurement
+    public static readonly StyledProperty<GridRectangle?> FigureProperty =
+        AvaloniaProperty.Register<RectangleDrawing, GridRectangle?>(nameof(Figure));
+    public static readonly StyledProperty<bool> DarkProperty =
+        AvaloniaProperty.Register<RectangleDrawing, bool>(nameof(Dark));
+    public static readonly StyledProperty<string> AccentColorProperty =
+        AvaloniaProperty.Register<RectangleDrawing, string>(nameof(AccentColor), "#1599D6");
+    public static readonly StyledProperty<MeasurementMode> MeasurementProperty =
+        AvaloniaProperty.Register<RectangleDrawing, MeasurementMode>(nameof(Measurement));
+
+    static RectangleDrawing() =>
+        AffectsRender<RectangleDrawing>(FigureProperty, DarkProperty, AccentColorProperty, MeasurementProperty);
+
+    public GridRectangle? Figure { get => GetValue(FigureProperty); set => SetValue(FigureProperty, value); }
+    public bool Dark { get => GetValue(DarkProperty); set => SetValue(DarkProperty, value); }
+    public string AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
+    public MeasurementMode Measurement { get => GetValue(MeasurementProperty); set => SetValue(MeasurementProperty, value); }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        get => _measurement;
-        set
-        {
-            if (_measurement == value) return;
-            CancelDrag();
-            _measurement = value;
-            InvalidateVisual();
-        }
+        base.OnPropertyChanged(change);
+        if (change.Property == MeasurementProperty) CancelDrag();
     }
 
     // The same square-cell transform is used for drawing, hit-testing and snapping.
@@ -50,8 +57,9 @@ public sealed class RectangleDrawing : Control
         for (var y = 0; y <= GridRectangle.Rows; y++)
             ctx.DrawLine(grid, At(0, y), At(GridRectangle.Columns, y));
 
-        var line = new SolidColorBrush(Accent);
-        var fill = new SolidColorBrush(Color.FromArgb(57, Accent.R, Accent.G, Accent.B));
+        var accent = Color.Parse(AccentColor);
+        var line = new SolidColorBrush(accent);
+        var fill = new SolidColorBrush(Color.FromArgb(57, accent.R, accent.G, accent.B));
         var bounds = new Rect(At(box.Left, box.Top), At(box.Right, box.Bottom));
         ctx.DrawRectangle(fill, new Pen(line, 2.5), bounds);
         var corners = Measurement == MeasurementMode.GridPoints;
