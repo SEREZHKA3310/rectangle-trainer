@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using RectangleTrainer.App.ViewModels;
 using RectangleTrainer.Core;
@@ -12,26 +11,21 @@ public partial class MainWindow : Window
     private readonly MainWindowViewModel _viewModel;
     private Window? _dialog;
 
-    public MainWindow() : this(new MainWindowViewModel(new SettingsStore(), App.StartupOptions)) { }
-
-    public MainWindow(MainWindowViewModel viewModel)
+    public MainWindow()
     {
-        _viewModel = viewModel;
-        ApplyAppearance();
+        _viewModel = new MainWindowViewModel(new SettingsStore(), App.StartupOptions);
         InitializeComponent();
-        DataContext = viewModel;
+        DataContext = _viewModel;
         CreateProgressSegments();
         CreateMatchCards();
-        Drawing.Dragged += viewModel.Move;
-        viewModel.PageChanged += ResetPage;
-        viewModel.AppearanceChanged += RefreshAppearance;
+        Drawing.Dragged += _viewModel.Move;
+        _viewModel.PageChanged += ResetPage;
         Closed += (_, _) =>
         {
-            Drawing.Dragged -= viewModel.Move;
-            viewModel.PageChanged -= ResetPage;
-            viewModel.AppearanceChanged -= RefreshAppearance;
+            Drawing.Dragged -= _viewModel.Move;
+            _viewModel.PageChanged -= ResetPage;
         };
-        AddHandler(KeyDownEvent, HandleShortcut, RoutingStrategies.Tunnel);
+
         SizeChanged += (_, e) => ArrangePage(e.NewSize);
         ArrangePage(new Size(Width, Height));
     }
@@ -42,14 +36,9 @@ public partial class MainWindow : Window
         PageScroll.Offset = default;
     }
 
-    private void RefreshAppearance(object? sender, EventArgs e) => ApplyAppearance();
-
-    private void ApplyAppearance() => Appearance.Apply(Application.Current!, _viewModel.Dark, _viewModel.AccentColor);
-
     private async void Settings_Click(object? sender, RoutedEventArgs e)
     {
         if (_dialog != null) return;
-        _viewModel.PrepareSettings();
         _dialog = new SettingsWindow { DataContext = _viewModel };
         try { await _dialog.ShowDialog(this); }
         finally { _dialog = null; }
@@ -83,35 +72,5 @@ public partial class MainWindow : Window
         grid.RowDefinitions = new RowDefinitions(stacked ? "Auto,Auto" : "Auto");
         Grid.SetColumn(second, stacked ? 0 : 1);
         Grid.SetRow(second, stacked ? 1 : 0);
-    }
-
-    private void HandleShortcut(object? sender, KeyEventArgs e)
-    {
-        if (e.KeyModifiers != KeyModifiers.None || _dialog != null) return;
-        var focused = FocusManager?.GetFocusedElement();
-        if (focused is TextBox)
-        {
-            if (e.Key == Key.Enter && ReferenceEquals(focused, AnswerBox))
-            {
-                _viewModel.AssignTypedCommand.Execute(null);
-                e.Handled = true;
-            }
-            return;
-        }
-        if (focused is ComboBox { IsDropDownOpen: true }) return;
-        if (e.Key == Key.N)
-        {
-            var command = _viewModel.IsPlaying ? _viewModel.NextCommand : _viewModel.StartCommand;
-            command.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && (focused is not (Button or ComboBox) ||
-                 (focused is Button { } card && card.Classes.Contains("cardChoice") && _viewModel.CanCheck)))
-        {
-            var command = !_viewModel.IsPlaying ? _viewModel.StartCommand
-                : _viewModel.CanAdvance ? _viewModel.NextCommand : _viewModel.CheckCommand;
-            command.Execute(null);
-            e.Handled = true;
-        }
     }
 }

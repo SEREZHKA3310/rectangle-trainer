@@ -30,17 +30,15 @@ public partial class MainWindow
         for (var i = 0; i < _previews.Length; i++)
         {
             var figurePath = $"Figures[{i}]";
-            var figure = new Button { Name = $"Figure{i + 1}", Command = _viewModel.SelectFigureCommands[i] };
-            AutomationProperties.SetAutomationId(figure, figure.Name);
+            var figure = new Button { Command = _viewModel.SelectFigureCommands[i] };
             figure.Bind(AutomationProperties.NameProperty, new ReflectionBinding($"{figurePath}.AccessibleName"));
             figure.Classes.AddRange(["cardChoice", "figureCard", $"figureTone{i + 1}"]);
             figure.Bind(CardClasses.SelectedProperty, new ReflectionBinding($"{figurePath}.IsSelected"));
 
-            var preview = new GeometryPreview { Height = 90, IsHitTestVisible = false };
+            var preview = new GeometryPreview { Height = 90, IsHitTestVisible = false, Dark = true };
             preview.Bind(GeometryPreview.FigureProperty, new ReflectionBinding($"{figurePath}.Figure"));
             preview.Bind(GeometryPreview.ColumnsProperty, new ReflectionBinding($"{figurePath}.Columns"));
             preview.Bind(GeometryPreview.RowsProperty, new ReflectionBinding($"{figurePath}.Rows"));
-            preview.Bind(GeometryPreview.DarkProperty, new ReflectionBinding(nameof(_viewModel.Dark)));
             _previews[i] = preview;
             var content = new StackPanel { Spacing = 2 };
             content.Children.Add(CardText($"{figurePath}.Title", FontWeight.Bold));
@@ -54,12 +52,10 @@ public partial class MainWindow
             var answerPath = $"Answers[{i}]";
             var option = new Button
             {
-                Name = $"Option{i + 1}",
                 Command = _viewModel.AssignOptionCommands[i],
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 Content = CardText($"{answerPath}.Title")
             };
-            AutomationProperties.SetAutomationId(option, option.Name);
             option.Bind(AutomationProperties.NameProperty, new ReflectionBinding($"{answerPath}.AccessibleName"));
             option.Classes.AddRange(["cardChoice", "answerCard"]);
             option.Bind(CardClasses.AssignedProperty, new ReflectionBinding($"{answerPath}.IsAssigned"));

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:RectangleTrainer.App.ViewModels" x:DataType="vm:MainWindowViewModel" x:CompileBindings="True"
         x:Class="RectangleTrainer.App.SettingsWindow" Title="Настройки"
-        Width="470" Height="480" MinWidth="340" MinHeight="300" WindowStartupLocation="CenterOwner">
+        Width="470" Height="300" MinWidth="340" MinHeight="220" WindowStartupLocation="CenterOwner">
   <Window.Styles>
     <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
     <Style Selector="TextBlock.settingLabel"><Setter Property="Margin" Value="0,5,0,0"/></Style>
@@ -11,28 +11,13 @@
     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Spacing="8">
         <TextBlock Classes="settingLabel" Text="Режим игры"/>
-        <ComboBox x:Name="ModeBox" AutomationProperties.Name="Режим игры" AutomationProperties.AutomationId="ModeBox"
+        <ComboBox AutomationProperties.Name="Режим игры"
                   SelectedIndex="{Binding ModeIndex, Mode=TwoWay}">
           <ComboBoxItem Content="Проверка знаний"/>
           <ComboBoxItem Content="Обучение"/>
         </ComboBox>
         <TextBlock Classes="caption" IsVisible="{Binding IsPlaying}"
                    Text="Смена режима начнёт новый уровень с первого этапа."/>
-        <TextBlock Classes="settingLabel" Text="Управление прямоугольником"/>
-        <ComboBox x:Name="SettingsMeasureBox" AutomationProperties.Name="Управление прямоугольником"
-                  AutomationProperties.AutomationId="SettingsMeasureBox" SelectedIndex="{Binding MeasurementIndex, Mode=TwoWay}">
-          <ComboBoxItem Content="Перетаскивать за точки"/>
-          <ComboBoxItem Content="Перетаскивать за стороны"/>
-        </ComboBox>
-        <TextBlock Classes="settingLabel" Text="Тема"/>
-        <ComboBox x:Name="ThemeBox" AutomationProperties.Name="Тема" AutomationProperties.AutomationId="ThemeBox"
-                  SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}">
-          <ComboBoxItem Content="Светлая"/>
-          <ComboBoxItem Content="Тёмная"/>
-        </ComboBox>
-        <TextBlock Classes="settingLabel" Text="Цветовая схема"/>
-        <ComboBox x:Name="AccentBox" AutomationProperties.Name="Цветовая схема" AutomationProperties.AutomationId="AccentBox"
-                  ItemsSource="{Binding AccentTitles}" SelectedIndex="{Binding AccentIndex, Mode=TwoWay}"/>
       </StackPanel>
     </ScrollViewer>
     <Button Grid.Row="2" Content="Готово" Classes="primary" HorizontalAlignment="Right" Click="Close_Click"/>

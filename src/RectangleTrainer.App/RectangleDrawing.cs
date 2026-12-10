@@ -17,8 +17,8 @@ public sealed class RectangleDrawing : Control
         AvaloniaProperty.Register<RectangleDrawing, GridRectangle?>(nameof(Figure));
     public static readonly StyledProperty<bool> DarkProperty =
         AvaloniaProperty.Register<RectangleDrawing, bool>(nameof(Dark));
-    public static readonly StyledProperty<string> AccentColorProperty =
-        AvaloniaProperty.Register<RectangleDrawing, string>(nameof(AccentColor), "#1599D6");
+    public static readonly StyledProperty<Color> AccentColorProperty =
+        AvaloniaProperty.Register<RectangleDrawing, Color>(nameof(AccentColor), Color.Parse("#1599D6"));
     public static readonly StyledProperty<MeasurementMode> MeasurementProperty =
         AvaloniaProperty.Register<RectangleDrawing, MeasurementMode>(nameof(Measurement));
 
@@ -27,7 +27,7 @@ public sealed class RectangleDrawing : Control
 
     public GridRectangle? Figure { get => GetValue(FigureProperty); set => SetValue(FigureProperty, value); }
     public bool Dark { get => GetValue(DarkProperty); set => SetValue(DarkProperty, value); }
-    public string AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
+    public Color AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
     public MeasurementMode Measurement { get => GetValue(MeasurementProperty); set => SetValue(MeasurementProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -57,7 +57,7 @@ public sealed class RectangleDrawing : Control
         for (var y = 0; y <= GridRectangle.Rows; y++)
             ctx.DrawLine(grid, At(0, y), At(GridRectangle.Columns, y));
 
-        var accent = Color.Parse(AccentColor);
+        var accent = AccentColor;
         var line = new SolidColorBrush(accent);
         var fill = new SolidColorBrush(Color.FromArgb(57, accent.R, accent.G, accent.B));
         var bounds = new Rect(At(box.Left, box.Top), At(box.Right, box.Bottom));

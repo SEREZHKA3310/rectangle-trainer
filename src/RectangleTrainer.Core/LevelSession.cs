@@ -8,8 +8,7 @@ public sealed class LevelSession
 
     public TrainerMode Mode { get; }
     public int Completed { get; private set; }
-    private readonly StatisticsTracker _statistics = new();
-    public int CorrectFirstTime => _statistics.Correct;
+    public int CorrectFirstTime { get; private set; }
     public bool Finished => Completed == _stages.Count;
     public GameStage? Stage => Finished ? null : _stages[Completed];
     public GridRectangle? Rectangle { get; private set; }
@@ -70,7 +69,7 @@ public sealed class LevelSession
         if (!FirstCheck.HasValue)
         {
             FirstCheck = LastCheck;
-            _statistics.Record(FirstCheck.Value);
+            if (FirstCheck.Value) CorrectFirstTime++;
         }
         return LastCheck;
     }

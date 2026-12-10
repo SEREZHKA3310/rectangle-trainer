@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using RectangleTrainer.Core;
@@ -8,22 +7,16 @@ namespace RectangleTrainer.App.ViewModels;
 
 public sealed class MainWindowViewModel : INotifyPropertyChanged
 {
-    private static readonly (string Title, string Color)[] PresetAccents =
-        [("Лазурная", "#1599D6"), ("Мятная", "#25A76A"), ("Сиреневая", "#8157D8")];
-
     private readonly SettingsStore _store;
     private readonly CommandLineOptions _options;
     private readonly LevelGenerator _generator = new();
     private readonly AppSettings _saved;
     private readonly AppSettings _settings;
-    private (string Title, string Color)[] _accents = PresetAccents;
     private readonly RelayCommand _check;
     private readonly RelayCommand _next;
     private TrainerMode _mode = TrainerMode.Quiz;
     private LevelSession? _level;
     private int _selectedFigure;
-    private string? _answerInput = "";
-    private string? _inputMessage;
 
     public MainWindowViewModel(SettingsStore store, CommandLineOptions options)
     {
@@ -31,11 +24,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _options = options;
         _saved = store.Load();
         _settings = options.ApplyTo(_saved);
-        PrepareSettings();
         StartCommand = new RelayCommand(Start);
         CheckCommand = _check = new RelayCommand(Check, () => _level is { CanCheck: true, LastCheck: null });
         NextCommand = _next = new RelayCommand(Next, () => CanAdvance);
-        AssignTypedCommand = new RelayCommand(AssignTyped);
         SelectFigureCommands = Enumerable.Range(0, 3).Select(index => (ICommand)
             new RelayCommand(() => SelectFigure(index))).ToArray();
         AssignOptionCommands = Enumerable.Range(0, 3).Select(index => (ICommand)
@@ -44,12 +35,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? PageChanged;
-    public event EventHandler? AppearanceChanged;
 
     public ICommand StartCommand { get; }
     public ICommand CheckCommand { get; }
     public ICommand NextCommand { get; }
-    public ICommand AssignTypedCommand { get; }
     public IReadOnlyList<ICommand> SelectFigureCommands { get; }
     public IReadOnlyList<ICommand> AssignOptionCommands { get; }
 
@@ -73,7 +62,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         ResizeStage { Quantity: TaskKind.Area } => "Измените прямоугольник, чтобы получить заданную площадь.",
         ResizeStage => "Измените прямоугольник, чтобы получить заданный периметр.",
-        MatchStage => "Выберите фигуру, затем карточку ответа или введите её число.",
+        MatchStage => "Выберите фигуру, затем карточку ответа.",
         _ => ""
     };
     public string ResultText => _level?.Mode == TrainerMode.Learning
@@ -81,7 +70,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         : $"Верно с первой попытки — {_level?.CorrectFirstTime ?? 0} из {LevelGenerator.Length}.";
 
     public GridRectangle? Rectangle => _level?.Rectangle;
-    public string? CurrentSize => Rectangle is { } rectangle ? $"Стороны: {rectangle.Size.A} × {rectangle.Size.B} ед." : null;
     public bool ShowCalculations => IsResize && _mode == TrainerMode.Learning;
     public string? CurrentArea => ShowCalculations ? Rectangle?.Size.Formula(TaskKind.Area) : null;
     public string? CurrentPerimeter => ShowCalculations ? Rectangle?.Size.Formula(TaskKind.Perimeter) : null;
@@ -115,43 +103,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public IReadOnlyList<ProgressSegment> Progress { get; private set; } = MakeProgress(0);
     public IReadOnlyList<FigureCard?> Figures { get; private set; } = new FigureCard?[3];
     public IReadOnlyList<AnswerCard?> Answers { get; private set; } = new AnswerCard?[3];
-    public string? AnswerInput
-    {
-        get => _answerInput;
-        set
-        {
-            if (_answerInput == value) return;
-            _answerInput = value;
-            Notify();
-        }
-    }
 
-    public string? InputMessage
-    {
-        get => _inputMessage;
-        private set
-        {
-            if (_inputMessage == value) return;
-            _inputMessage = value;
-            Notify();
-            Notify(nameof(ShowInputMessage));
-        }
-    }
-    public bool ShowInputMessage => InputMessage != null;
-
-    public IReadOnlyList<string> AccentTitles { get; private set; } = [];
     public string? StorageMessage { get; private set; }
     public bool ShowStorageMessage => StorageMessage != null;
-    public bool Dark => _settings.Theme == AppTheme.Dark;
-    public string AccentColor => _settings.AccentColor;
     public MeasurementMode Measurement => _settings.MeasurementMode;
-
-    public void PrepareSettings()
-    {
-        _accents = PresetAccents.Any(entry => entry.Color.Equals(AccentColor, StringComparison.OrdinalIgnoreCase))
-            ? PresetAccents : [.. PresetAccents, ("Сохранённая", AccentColor)];
-        AccentTitles = _accents.Select(entry => entry.Title).ToArray();
-    }
 
     public int ModeIndex
     {
@@ -175,34 +130,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             Persist();
             Notify(nameof(MeasurementIndex));
             Notify(nameof(Measurement));
-        }
-    }
-
-    public int ThemeIndex
-    {
-        get => (int)_settings.Theme;
-        set
-        {
-            if (!Enum.IsDefined((AppTheme)value) || value == ThemeIndex) return;
-            _saved.Theme = _settings.Theme = (AppTheme)value;
-            Persist();
-            AppearanceChanged?.Invoke(this, EventArgs.Empty);
-            Notify(nameof(ThemeIndex));
-            Notify(nameof(Dark));
-        }
-    }
-
-    public int AccentIndex
-    {
-        get => Array.FindIndex(_accents, entry => entry.Color.Equals(AccentColor, StringComparison.OrdinalIgnoreCase));
-        set
-        {
-            if (value < 0 || value >= _accents.Length || value == AccentIndex) return;
-            _saved.AccentColor = _settings.AccentColor = _accents[value].Color;
-            Persist();
-            AppearanceChanged?.Invoke(this, EventArgs.Empty);
-            Notify(nameof(AccentIndex));
-            Notify(nameof(AccentColor));
         }
     }
 
@@ -231,8 +158,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private void EnterPage()
     {
         _selectedFigure = 0;
-        AnswerInput = "";
-        InputMessage = null;
         Progress = MakeProgress(Completed);
         RefreshCards();
         Notify(null);
@@ -246,11 +171,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         var before = Rectangle;
         _level?.Move(handle, x, y);
         if (Rectangle == before) return;
-        Notify(nameof(Rectangle));
-        Notify(nameof(CurrentSize));
-        Notify(nameof(CurrentArea));
-        Notify(nameof(CurrentPerimeter));
-        Notify(nameof(GoalStatus));
         RefreshFeedback();
     }
 
@@ -261,14 +181,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     private void RefreshFeedback()
     {
-        Notify(nameof(CanCheck));
-        Notify(nameof(ShowCheck));
-        Notify(nameof(CanAdvance));
-        Notify(nameof(ShowFeedback));
-        Notify(nameof(IsCorrect));
-        Notify(nameof(FeedbackText));
-        Notify(nameof(ShowExplanation));
-        Notify(nameof(ExplanationText));
+        Notify(null);
         _check.UpdateAvailability();
         _next.UpdateAvailability();
     }
@@ -277,8 +190,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         if (!IsMatch) return;
         _selectedFigure = index;
-        AnswerInput = "";
-        InputMessage = null;
         RefreshCards();
     }
 
@@ -287,21 +198,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         if (Stage is MatchStage stage) AssignValue(stage.Options[index]);
     }
 
-    private void AssignTyped()
-    {
-        if (int.TryParse(AnswerInput, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value))
-            AssignValue(value);
-        else
-            InputMessage = "Введите целое число с карточки ответа.";
-    }
-
     private void AssignValue(int value)
     {
-        if (_level?.Assign(_selectedFigure, value) != true)
-        {
-            InputMessage = "Используйте число с одной из трёх карточек.";
-            return;
-        }
+        if (_level?.Assign(_selectedFigure, value) != true) return;
         var next = Enumerable.Range(0, 3).FirstOrDefault(i => !_level.Assignments[i].HasValue, _selectedFigure);
         SelectFigure(next);
         RefreshFeedback();

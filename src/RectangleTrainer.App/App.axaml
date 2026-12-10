@@ -1,16 +1,43 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="RectangleTrainer.App.App">
+             x:Class="RectangleTrainer.App.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <Color x:Key="AccentColor">#1599D6</Color>
+
+    <SolidColorBrush x:Key="PageBrush" Color="#101C29"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#203043"/>
+    <SolidColorBrush x:Key="InkBrush" Color="#F1F6F9"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#BAD0E0"/>
+    <SolidColorBrush x:Key="RuleBrush" Color="#3B5061"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#1A493C"/>
+    <SolidColorBrush x:Key="SuccessInkBrush" Color="#9DECC3"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#58352F"/>
+    <SolidColorBrush x:Key="ErrorInkBrush" Color="#FFCAAF"/>
+
+    <SolidColorBrush x:Key="FigurePaper1" Color="#20403F"/>
+    <Color x:Key="FigureTint1">#6DE5D5</Color>
+    <SolidColorBrush x:Key="FigureRule1" Color="#6DE5D5" Opacity=".55"/>
+    <SolidColorBrush x:Key="FigurePaper2" Color="#433B2D"/>
+    <Color x:Key="FigureTint2">#FFC968</Color>
+    <SolidColorBrush x:Key="FigureRule2" Color="#FFC968" Opacity=".55"/>
+    <SolidColorBrush x:Key="FigurePaper3" Color="#39334E"/>
+    <Color x:Key="FigureTint3">#C6A9FF</Color>
+    <SolidColorBrush x:Key="FigureRule3" Color="#C6A9FF" Opacity=".55"/>
+
+    <SolidColorBrush x:Key="ActionBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="ActionInkBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#20506D"/>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme/>
     <Style Selector="Window">
-      <Setter Property="Background" Value="{DynamicResource PageBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="Background" Value="{StaticResource PageBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
       <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
       <Setter Property="FontSize" Value="15"/>
     </Style>
     <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
     <Style Selector="TextBlock.caption">
-      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
       <Setter Property="FontSize" Value="13"/>
     </Style>
     <Style Selector="TextBlock.section">
@@ -19,8 +46,8 @@
     </Style>
     <Style Selector="Border.card">
       <Setter Property="CornerRadius" Value="18"/>
-      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource RuleBrush}"/>
+      <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="20"/>
     </Style>
@@ -31,9 +58,9 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource ActionBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource ActionInkBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}"/>
+      <Setter Property="Background" Value="{StaticResource ActionBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource ActionInkBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource ActionBrush}"/>
       <Setter Property="Padding" Value="21,9"/>
     </Style>
     <Style Selector="Button.heroAction">
@@ -60,9 +87,8 @@
     <Style Selector="Button.figureCard:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.figureCard:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
       <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
-      <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
     </Style>
     <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="8"/></Style>
-    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8"/></Style>
   </Application.Styles>
 </Application>

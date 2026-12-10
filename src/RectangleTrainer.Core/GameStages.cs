@@ -16,15 +16,13 @@ public sealed record MatchStage(TaskKind Quantity, IReadOnlyList<RectangleTask> 
         Figures.Select((figure, index) => figure.Answer(Quantity) == assignments[index]).All(correct => correct);
 }
 
-public sealed class LevelGenerator(Random? random = null)
+public sealed class LevelGenerator
 {
-    private readonly Random _random = random ?? Random.Shared;
-    private readonly RectangleTaskGenerator _rectangles = new(random);
+    private readonly Random _random = Random.Shared;
     public const int Length = 5;
 
     public IReadOnlyList<GameStage> Create(TaskKind? fixedQuantity = null)
     {
-        // Include both mechanics, then shuffle so neither has a fixed position.
         var resize = new bool[Length];
         resize[0] = true;
         for (var i = 2; i < Length; i++)
@@ -40,11 +38,11 @@ public sealed class LevelGenerator(Random? random = null)
     private ResizeStage CreateResize(TaskKind quantity)
     {
         const int left = 1, top = 1;
-        var example = _rectangles.Generate(GridRectangle.Columns - left, GridRectangle.Rows - top);
+        var example = NextRectangle(GridRectangle.Columns - left, GridRectangle.Rows - top);
         RectangleTask start;
         do
         {
-            start = _rectangles.Generate(7, 5);
+            start = NextRectangle(7, 5);
         }
         while (start.Answer(quantity) == example.Answer(quantity));
 
@@ -57,7 +55,7 @@ public sealed class LevelGenerator(Random? random = null)
         var values = new HashSet<int>();
         while (figures.Count < 3)
         {
-            var rectangle = _rectangles.Generate(9, 7);
+            var rectangle = NextRectangle(9, 7);
             if (values.Add(rectangle.Answer(quantity)))
                 figures.Add(rectangle);
         }
@@ -67,4 +65,7 @@ public sealed class LevelGenerator(Random? random = null)
         do { _random.Shuffle(options); } while (options.SequenceEqual(answers));
         return new(quantity, figures.AsReadOnly(), Array.AsReadOnly(options));
     }
+
+    private static RectangleTask NextRectangle(int maxWidth, int maxHeight) =>
+        new(Random.Shared.Next(2, maxWidth + 1), Random.Shared.Next(2, maxHeight + 1));
 }
