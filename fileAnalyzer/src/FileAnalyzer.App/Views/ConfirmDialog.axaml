@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FileAnalyzer.App.Views.ConfirmDialog"
+        Title="Подтверждение"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CardBrush}">
+
+    <StackPanel Margin="22" Spacing="16">
+        <TextBlock x:Name="HeaderText"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   Text="Подтверждение" />
+
+        <TextBlock x:Name="MessageText"
+                   Classes="muted"
+                   TextWrapping="Wrap"
+                   Text="" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button x:Name="CancelButton"
+                    Classes="secondary"
+                    Content="Отмена"
+                    IsCancel="True"
+                    MinWidth="110"
+                    Click="OnCancelClick" />
+            <Button x:Name="ConfirmButton"
+                    Classes="danger"
+                    Content="Удалить"
+                    IsDefault="True"
+                    MinWidth="130"
+                    Click="OnConfirmClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

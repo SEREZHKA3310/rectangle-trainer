@@ -4,24 +4,20 @@ namespace RectangleTrainer.Core;
 
 public sealed class SettingsStore
 {
-    private readonly string? _path;
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    // New profiles may not have an ApplicationData directory until the first save.
+    private static readonly string FilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify),
+        "RectangleTrainer", "settings.json");
 
-    public SettingsStore()
-    {
-        // New profiles may not have an ApplicationData directory until the first save.
-        var directory = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,
-            Environment.SpecialFolderOption.DoNotVerify);
-        if (Path.IsPathFullyQualified(directory))
-            _path = Path.Combine(directory, "RectangleTrainer", "settings.json");
-    }
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public AppSettings Load()
     {
         try
         {
-            if (_path is null || !File.Exists(_path)) return new();
-            var value = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path));
+            if (!File.Exists(FilePath)) return new();
+            var value = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
             return value is not null &&
                    Enum.IsDefined(value.MeasurementMode)
                 ? value : new();
@@ -32,14 +28,13 @@ public sealed class SettingsStore
 
     public void Save(AppSettings settings)
     {
-        if (_path is null) throw new IOException("Не удалось определить пользовательский каталог настроек.");
-        var directory = Path.GetDirectoryName(_path);
+        var directory = Path.GetDirectoryName(FilePath);
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        var temporary = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var temporary = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllText(temporary, JsonSerializer.Serialize(settings, JsonOptions));
-            File.Move(temporary, _path, overwrite: true);
+            File.Move(temporary, FilePath, overwrite: true);
         }
         finally { File.Delete(temporary); }
     }

@@ -120,7 +120,7 @@
 
           <Grid x:Name="ResizePanel" IsVisible="{Binding IsResize}" ColumnDefinitions="5*,3*" ColumnSpacing="12" RowSpacing="12">
             <Border Classes="card" Padding="0" ClipToBounds="True">
-              <local:RectangleDrawing x:Name="Drawing" AccentColor="{StaticResource AccentColor}" Measurement="{Binding Measurement}" Dark="True" Figure="{Binding Rectangle}" Focusable="True" Height="270" AutomationProperties.Name="Прямоугольник на сетке"/>
+              <local:RectangleDrawing x:Name="Drawing" AccentColor="{StaticResource AccentColor}" Measurement="{Binding Measurement}" Figure="{Binding Rectangle}" Focusable="True" Height="270" AutomationProperties.Name="Прямоугольник на сетке"/>
             </Border>
             <Border x:Name="ResizeInfo" Grid.Column="1" Classes="card">
               <StackPanel Spacing="10">

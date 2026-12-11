@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FileAnalyzer.App.Views.MessageDialog"
+        Title="Сообщение"
+        Width="640"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CardBrush}">
+
+    <StackPanel Margin="22" Spacing="14">
+        <TextBlock x:Name="HeaderText"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   Text="Сообщение" />
+
+        <Border Background="{DynamicResource RowBrush}"
+                CornerRadius="8"
+                Padding="12">
+            <ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
+                <SelectableTextBlock x:Name="MessageText"
+                                     FontSize="12"
+                                     TextWrapping="Wrap"
+                                     Text="" />
+            </ScrollViewer>
+        </Border>
+
+        <Button Classes="primary"
+                HorizontalAlignment="Right"
+                Content="Закрыть"
+                MinWidth="110"
+                Click="OnCloseClick" />
+    </StackPanel>
+</Window>

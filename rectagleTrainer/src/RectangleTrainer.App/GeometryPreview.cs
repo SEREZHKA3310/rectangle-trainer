@@ -18,18 +18,15 @@ public sealed class GeometryPreview : Control
         AvaloniaProperty.Register<GeometryPreview, int>(nameof(Rows), 7);
     public static readonly StyledProperty<bool> CoverProperty =
         AvaloniaProperty.Register<GeometryPreview, bool>(nameof(Cover));
-    public static readonly StyledProperty<bool> DarkProperty =
-        AvaloniaProperty.Register<GeometryPreview, bool>(nameof(Dark));
 
     static GeometryPreview() => AffectsRender<GeometryPreview>(
-        FigureProperty, TintProperty, ColumnsProperty, RowsProperty, CoverProperty, DarkProperty);
+        FigureProperty, TintProperty, ColumnsProperty, RowsProperty, CoverProperty);
 
     public RectangleTask? Figure { get => GetValue(FigureProperty); set => SetValue(FigureProperty, value); }
     public Color Tint { get => GetValue(TintProperty); set => SetValue(TintProperty, value); }
     public int Columns { get => GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
     public int Rows { get => GetValue(RowsProperty); set => SetValue(RowsProperty, value); }
     public bool Cover { get => GetValue(CoverProperty); set => SetValue(CoverProperty, value); }
-    public bool Dark { get => GetValue(DarkProperty); set => SetValue(DarkProperty, value); }
 
     public override void Render(DrawingContext ctx)
     {
@@ -46,7 +43,7 @@ public sealed class GeometryPreview : Control
         if (cell <= 0) return;
         var size = new Size(cell * Figure.A, cell * Figure.B);
         var area = new Rect((w - size.Width) / 2, (h - size.Height) / 2, size.Width, size.Height);
-        DrawCells(ctx, area, cell, Tint, Dark);
+        DrawCells(ctx, area, cell, Tint);
     }
 
     private static void DrawCover(DrawingContext ctx, double w, double h)
@@ -61,19 +58,19 @@ public sealed class GeometryPreview : Control
             ctx.DrawLine(grid, new Point(x, y + i * u), new Point(x + 12 * u, y + i * u));
 
         var back = new Rect(x + 5 * u, y + u, 6 * u, 4 * u);
-        DrawCells(ctx, back, u, Color.Parse("#FFC65C"), true);
+        DrawCells(ctx, back, u, Color.Parse("#FFC65C"));
         var front = new Rect(x + u, y + 3 * u, 7 * u, 4 * u);
         ctx.FillRectangle(new SolidColorBrush(Color.Parse("#184658")), front);
-        DrawCells(ctx, front, u, Color.Parse("#63E9D6"), true);
+        DrawCells(ctx, front, u, Color.Parse("#63E9D6"));
         var dots = new Pen(new SolidColorBrush(Color.Parse("#19354A")), 2);
         foreach (var corner in new[] { front.TopLeft, front.TopRight, front.BottomLeft, front.BottomRight })
             ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#D1FFF4")), dots, corner, 5, 5);
     }
 
-    private static void DrawCells(DrawingContext ctx, Rect area, double cell, Color tint, bool dark)
+    private static void DrawCells(DrawingContext ctx, Rect area, double cell, Color tint)
     {
         var stroke = new SolidColorBrush(tint);
-        var grid = new Pen(new SolidColorBrush(Color.FromArgb(dark ? (byte)96 : (byte)110, tint.R, tint.G, tint.B)), 1);
+        var grid = new Pen(new SolidColorBrush(Color.FromArgb(96, tint.R, tint.G, tint.B)), 1);
         ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(56, tint.R, tint.G, tint.B)), area);
         for (var x = area.Left + cell; x < area.Right - .2; x += cell)
             ctx.DrawLine(grid, new Point(x, area.Top), new Point(x, area.Bottom));

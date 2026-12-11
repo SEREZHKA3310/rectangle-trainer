@@ -1,0 +1,233 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:FileAnalyzer.App.ViewModels"
+        mc:Ignorable="d"
+        d:DesignWidth="1120"
+        d:DesignHeight="800"
+        x:Class="FileAnalyzer.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Поиск дубликатов файлов"
+        Width="1120"
+        Height="800"
+        MinWidth="920"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="avares://FileAnalyzer.App/Assets/app.ico"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto"
+          RowSpacing="14"
+          Margin="24,20,24,0">
+
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0" Spacing="3">
+            <TextBlock Classes="h1" Text="Поиск дубликатов файлов" />
+            <TextBlock Classes="muted"
+                       Text="Сравнение по размеру и SHA-256. Лишние копии удаляются только после подтверждения." />
+        </StackPanel>
+
+        <!-- Выбор папки и запуск -->
+        <Border Grid.Row="1" Classes="card" Padding="14">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <TextBox Grid.Column="0"
+                         Text="{Binding FolderPath}"
+                         PlaceholderText="Папка для сканирования"
+                         IsReadOnly="True"
+                         VerticalAlignment="Center"
+                         ToolTip.Tip="{Binding FolderPath}" />
+
+                <Button Grid.Column="1"
+                        Classes="secondary"
+                        Content="Обзор…"
+                        Command="{Binding BrowseCommand}"
+                        MinWidth="110" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                    <Button Classes="primary"
+                            Content="Сканировать"
+                            Command="{Binding ScanCommand}"
+                            IsVisible="{Binding IsIdle}"
+                            MinWidth="140" />
+                    <Button Classes="danger"
+                            Content="Остановить"
+                            Command="{Binding CancelCommand}"
+                            IsVisible="{Binding IsBusy}"
+                            MinWidth="140" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Статистика -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+            <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="label" Text="ПРОВЕРЕНО ФАЙЛОВ" />
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding ScannedFilesText}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="card" Padding="14,12">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="label" Text="ГРУПП ДУБЛИКАТОВ" />
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding GroupCountText}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="card" Padding="14,12">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="label" Text="ЛИШНИХ КОПИЙ" />
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding DuplicateCountText}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="3" Classes="card" Padding="14,12">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="label" Text="МОЖНО ОСВОБОДИТЬ" />
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding ReclaimableText}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Прогресс и панель результатов -->
+        <StackPanel Grid.Row="3" Spacing="8">
+            <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding PhaseText}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1"
+                               Classes="muted"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Text="{Binding ProgressText}" />
+                </Grid>
+                <ProgressBar Minimum="0"
+                             Maximum="100"
+                             Height="6"
+                             Value="{Binding ProgressValue}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="8"
+                  IsVisible="{Binding HasResults}"
+                  IsEnabled="{Binding IsIdle}">
+                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding ResultsSummary}" />
+                <Button Grid.Column="1"
+                        Classes="link"
+                        Content="Выбрать все лишние"
+                        Command="{Binding SelectRedundantCommand}" />
+                <Button Grid.Column="2"
+                        Classes="link"
+                        Content="Снять выделение"
+                        Command="{Binding ClearSelectionCommand}" />
+            </Grid>
+
+            <Button Classes="link"
+                    HorizontalAlignment="Left"
+                    Content="{Binding IssuesSummary}"
+                    Command="{Binding ShowIssuesCommand}"
+                    IsVisible="{Binding HasIssues}" />
+        </StackPanel>
+
+        <!-- Результаты / пустое состояние -->
+        <Grid Grid.Row="4">
+            <Border Classes="card" Padding="32" IsVisible="{Binding IsEmptyStateVisible}">
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8"
+                            MaxWidth="520">
+                    <TextBlock HorizontalAlignment="Center"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Text="{Binding EmptyStateTitle}" />
+                    <TextBlock Classes="muted"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="{Binding EmptyStateText}" />
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer IsVisible="{Binding HasResults}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Margin="0,0,0,12">
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DuplicateGroupViewModel">
+                            <Border Classes="card" Padding="14" Margin="0,0,0,10">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <Border Classes="chip">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding CountText}" />
+                                            </Border>
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding SizeText}" />
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding WastedText}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Classes="link"
+                                                Content="Выбрать все, кроме первой"
+                                                Command="{Binding SelectRedundantCommand}" />
+                                    </Grid>
+
+                                    <ItemsControl ItemsSource="{Binding Files}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DuplicateFileViewModel">
+                                                <Border Background="{DynamicResource RowBrush}"
+                                                        CornerRadius="8"
+                                                        Padding="10,8"
+                                                        Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                        <CheckBox VerticalAlignment="Center"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                                        <StackPanel Grid.Column="1" Spacing="1">
+                                                            <TextBlock FontWeight="SemiBold"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       Text="{Binding Name}" />
+                                                            <TextBlock Classes="muted"
+                                                                       FontSize="11"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       Text="{Binding DirectoryPath}"
+                                                                       ToolTip.Tip="{Binding FullPath}" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2"
+                                                                   Classes="muted"
+                                                                   FontSize="12"
+                                                                   VerticalAlignment="Center"
+                                                                   Text="{Binding SizeText}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Нижняя панель -->
+        <Border Grid.Row="5"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="0,12,0,16"
+                Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" FontSize="12" Text="{Binding SelectionText}" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="danger"
+                        Content="{Binding DeleteButtonText}"
+                        Command="{Binding DeleteSelectedCommand}"
+                        MinWidth="220" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

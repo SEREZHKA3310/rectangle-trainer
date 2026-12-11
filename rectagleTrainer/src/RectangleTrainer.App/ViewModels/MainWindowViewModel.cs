@@ -1,20 +1,33 @@
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using RectangleTrainer.Core;
 
 namespace RectangleTrainer.App.ViewModels;
 
-public sealed class MainWindowViewModel : INotifyPropertyChanged
+public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly SettingsStore _store;
     private readonly CommandLineOptions _options;
     private readonly LevelGenerator _generator = new();
     private readonly AppSettings _saved;
     private readonly AppSettings _settings;
-    private readonly RelayCommand _check;
-    private readonly RelayCommand _next;
+
+    [ObservableProperty]
     private TrainerMode _mode = TrainerMode.Quiz;
+
+    [ObservableProperty]
+    private IReadOnlyList<ProgressSegment> _progress = MakeProgress(0);
+
+    [ObservableProperty]
+    private IReadOnlyList<FigureCard?> _figures = new FigureCard?[3];
+
+    [ObservableProperty]
+    private IReadOnlyList<AnswerCard?> _answers = new AnswerCard?[3];
+
+    [ObservableProperty]
+    private string? _storageMessage;
+
     private LevelSession? _level;
     private int _selectedFigure;
 
@@ -24,21 +37,14 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _options = options;
         _saved = store.Load();
         _settings = options.ApplyTo(_saved);
-        StartCommand = new RelayCommand(Start);
-        CheckCommand = _check = new RelayCommand(Check, () => _level is { CanCheck: true, LastCheck: null });
-        NextCommand = _next = new RelayCommand(Next, () => CanAdvance);
         SelectFigureCommands = Enumerable.Range(0, 3).Select(index => (ICommand)
             new RelayCommand(() => SelectFigure(index))).ToArray();
         AssignOptionCommands = Enumerable.Range(0, 3).Select(index => (ICommand)
             new RelayCommand(() => AssignOption(index))).ToArray();
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? PageChanged;
 
-    public ICommand StartCommand { get; }
-    public ICommand CheckCommand { get; }
-    public ICommand NextCommand { get; }
     public IReadOnlyList<ICommand> SelectFigureCommands { get; }
     public IReadOnlyList<ICommand> AssignOptionCommands { get; }
 
@@ -49,7 +55,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public bool IsFinished => _level is { Finished: true };
     public bool IsResize => Stage is ResizeStage;
     public bool IsMatch => Stage is MatchStage;
-    public string ModeName => _mode == TrainerMode.Learning ? "Обучение" : "Проверка знаний";
+    public string ModeName => Mode == TrainerMode.Learning ? "Обучение" : "Проверка знаний";
     public string StageCounter => $"Этап {Completed + 1} из {LevelGenerator.Length}";
     public string StageKind => IsResize ? "Изменение фигуры" : "Сопоставление";
     public string TaskTitle => Stage switch
@@ -70,7 +76,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         : $"Верно с первой попытки — {_level?.CorrectFirstTime ?? 0} из {LevelGenerator.Length}.";
 
     public GridRectangle? Rectangle => _level?.Rectangle;
-    public bool ShowCalculations => IsResize && _mode == TrainerMode.Learning;
+    public bool ShowCalculations => IsResize && Mode == TrainerMode.Learning;
     public string? CurrentArea => ShowCalculations ? Rectangle?.Size.Formula(TaskKind.Area) : null;
     public string? CurrentPerimeter => ShowCalculations ? Rectangle?.Size.Formula(TaskKind.Perimeter) : null;
     public string? GoalStatus => ShowCalculations && Stage is ResizeStage goal && Rectangle is { } rectangle
@@ -100,23 +106,16 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _ => null
     } : null;
 
-    public IReadOnlyList<ProgressSegment> Progress { get; private set; } = MakeProgress(0);
-    public IReadOnlyList<FigureCard?> Figures { get; private set; } = new FigureCard?[3];
-    public IReadOnlyList<AnswerCard?> Answers { get; private set; } = new AnswerCard?[3];
-
-    public string? StorageMessage { get; private set; }
     public bool ShowStorageMessage => StorageMessage != null;
     public MeasurementMode Measurement => _settings.MeasurementMode;
 
     public int ModeIndex
     {
-        get => (int)_mode;
+        get => (int)Mode;
         set
         {
             if (!Enum.IsDefined((TrainerMode)value) || value == ModeIndex) return;
-            _mode = (TrainerMode)value;
-            if (IsPlaying) Start();
-            else Notify(null);
+            Mode = (TrainerMode)value;
         }
     }
 
@@ -128,10 +127,20 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             if (!Enum.IsDefined((MeasurementMode)value) || value == MeasurementIndex) return;
             _saved.MeasurementMode = _settings.MeasurementMode = (MeasurementMode)value;
             Persist();
-            Notify(nameof(MeasurementIndex));
-            Notify(nameof(Measurement));
+            OnPropertyChanged(nameof(MeasurementIndex));
+            OnPropertyChanged(nameof(Measurement));
         }
     }
+
+    private bool CanCheckNow => _level is { CanCheck: true, LastCheck: null };
+
+    partial void OnModeChanged(TrainerMode value)
+    {
+        if (IsPlaying) Start();
+        else OnPropertyChanged(string.Empty);
+    }
+
+    partial void OnStorageMessageChanged(string? value) => OnPropertyChanged(nameof(ShowStorageMessage));
 
     private void Persist()
     {
@@ -139,20 +148,26 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             StorageMessage = "Сохранить настройки в файл не удалось. Выбор действует до выхода.";
-            Notify(nameof(StorageMessage));
-            Notify(nameof(ShowStorageMessage));
         }
     }
 
+    [RelayCommand]
     private void Start()
     {
-        _level = new LevelSession(_generator.Create(_options.TaskKind), _mode);
+        _level = new LevelSession(_generator.Create(_options.TaskKind), Mode);
         EnterPage();
     }
 
+    [RelayCommand(CanExecute = nameof(CanAdvance))]
     private void Next()
     {
         if (_level?.Advance() == true) EnterPage();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCheckNow))]
+    private void Check()
+    {
+        if (_level?.Check() is not null) RefreshFeedback();
     }
 
     private void EnterPage()
@@ -160,9 +175,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _selectedFigure = 0;
         Progress = MakeProgress(Completed);
         RefreshCards();
-        Notify(null);
-        _check.UpdateAvailability();
-        _next.UpdateAvailability();
+        OnPropertyChanged(string.Empty);
+        CheckCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
         PageChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -174,16 +189,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         RefreshFeedback();
     }
 
-    private void Check()
-    {
-        if (_level?.Check() is not null) RefreshFeedback();
-    }
-
     private void RefreshFeedback()
     {
-        Notify(null);
-        _check.UpdateAvailability();
-        _next.UpdateAvailability();
+        OnPropertyChanged(string.Empty);
+        CheckCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
     }
 
     private void SelectFigure(int index)
@@ -223,16 +233,12 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             Figures = new FigureCard?[3];
             Answers = new AnswerCard?[3];
         }
-        Notify(nameof(Figures));
-        Notify(nameof(Answers));
     }
 
     private static ProgressSegment[] MakeProgress(int completed) => Enumerable.Range(0, LevelGenerator.Length)
         .Select(index => new ProgressSegment(index <= completed, index == completed)).ToArray();
 
     private static string Units(TaskKind kind) => kind == TaskKind.Area ? "ед²" : "ед.";
-    private void Notify([CallerMemberName] string? property = null) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 }
 
 public sealed record ProgressSegment(bool IsReached, bool IsCurrent);

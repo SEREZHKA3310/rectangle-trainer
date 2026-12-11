@@ -35,7 +35,7 @@ public partial class MainWindow
             figure.Classes.AddRange(["cardChoice", "figureCard", $"figureTone{i + 1}"]);
             figure.Bind(CardClasses.SelectedProperty, new ReflectionBinding($"{figurePath}.IsSelected"));
 
-            var preview = new GeometryPreview { Height = 90, IsHitTestVisible = false, Dark = true };
+            var preview = new GeometryPreview { Height = 90, IsHitTestVisible = false };
             preview.Bind(GeometryPreview.FigureProperty, new ReflectionBinding($"{figurePath}.Figure"));
             preview.Bind(GeometryPreview.ColumnsProperty, new ReflectionBinding($"{figurePath}.Columns"));
             preview.Bind(GeometryPreview.RowsProperty, new ReflectionBinding($"{figurePath}.Rows"));

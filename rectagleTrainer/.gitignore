@@ -1,0 +1,14 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+*.binlog
+
+# Local IDE files
+.vs/
+.idea/
+*.user
+*.suo
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

@@ -15,18 +15,15 @@ public sealed class RectangleDrawing : Control
 
     public static readonly StyledProperty<GridRectangle?> FigureProperty =
         AvaloniaProperty.Register<RectangleDrawing, GridRectangle?>(nameof(Figure));
-    public static readonly StyledProperty<bool> DarkProperty =
-        AvaloniaProperty.Register<RectangleDrawing, bool>(nameof(Dark));
     public static readonly StyledProperty<Color> AccentColorProperty =
         AvaloniaProperty.Register<RectangleDrawing, Color>(nameof(AccentColor), Color.Parse("#1599D6"));
     public static readonly StyledProperty<MeasurementMode> MeasurementProperty =
         AvaloniaProperty.Register<RectangleDrawing, MeasurementMode>(nameof(Measurement));
 
     static RectangleDrawing() =>
-        AffectsRender<RectangleDrawing>(FigureProperty, DarkProperty, AccentColorProperty, MeasurementProperty);
+        AffectsRender<RectangleDrawing>(FigureProperty, AccentColorProperty, MeasurementProperty);
 
     public GridRectangle? Figure { get => GetValue(FigureProperty); set => SetValue(FigureProperty, value); }
-    public bool Dark { get => GetValue(DarkProperty); set => SetValue(DarkProperty, value); }
     public Color AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
     public MeasurementMode Measurement { get => GetValue(MeasurementProperty); set => SetValue(MeasurementProperty, value); }
 
@@ -48,9 +45,9 @@ public sealed class RectangleDrawing : Control
     public override void Render(DrawingContext ctx)
     {
         if (Figure is not { } box || Cell <= 0) return;
-        var paper = Paint(Dark ? "#17273A" : "#F0F6F9");
-        var grid = new Pen(Paint(Dark ? "#35475A" : "#D2E0E7"), 1);
-        var ink = Paint(Dark ? "#F1F7FA" : "#203547");
+        var paper = Paint("#17273A");
+        var grid = new Pen(Paint("#35475A"), 1);
+        var ink = Paint("#F1F7FA");
         ctx.FillRectangle(paper, new Rect(Bounds.Size));
         for (var x = 0; x <= GridRectangle.Columns; x++)
             ctx.DrawLine(grid, At(x, 0), At(x, GridRectangle.Rows));

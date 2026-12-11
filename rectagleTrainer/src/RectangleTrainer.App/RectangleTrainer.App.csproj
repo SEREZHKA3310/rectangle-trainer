@@ -7,10 +7,11 @@
     <UseAppHost Condition="$([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == ''">false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.0"/>
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.0"/>
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0"/>
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0"/>
-    <ProjectReference Include="../RectangleTrainer.Core/RectangleTrainer.Core.csproj"/>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="../RectangleTrainer.Core/RectangleTrainer.Core.csproj" />
   </ItemGroup>
 </Project>
