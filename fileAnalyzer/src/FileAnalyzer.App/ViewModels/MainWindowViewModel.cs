@@ -14,7 +14,7 @@ namespace FileAnalyzer.App.ViewModels;
 /// ViewModel главного окна: состояние экрана, команды и статистика.
 /// Вся работа с файловой системой выполняется в <see cref="FileAnalyzer.Core"/>.
 /// </summary>
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ObservableObject
 {
     private readonly IDuplicateFinder _finder;
     private readonly IFileDeleter _deleter;

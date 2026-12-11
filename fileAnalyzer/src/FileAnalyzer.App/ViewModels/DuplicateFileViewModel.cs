@@ -7,7 +7,7 @@ namespace FileAnalyzer.App.ViewModels;
 /// <summary>
 /// Один файл внутри группы дубликатов.
 /// </summary>
-public sealed partial class DuplicateFileViewModel : ViewModelBase
+public sealed partial class DuplicateFileViewModel : ObservableObject
 {
     public DuplicateFileViewModel(FileEntry entry)
     {

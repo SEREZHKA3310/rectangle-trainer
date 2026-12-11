@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FileAnalyzer.App.Common;
 using FileAnalyzer.Core.Formatting;
@@ -9,7 +10,7 @@ namespace FileAnalyzer.App.ViewModels;
 /// <summary>
 /// Группа файлов с одинаковым содержимым в терминах UI.
 /// </summary>
-public sealed partial class DuplicateGroupViewModel : ViewModelBase
+public sealed partial class DuplicateGroupViewModel : ObservableObject
 {
     public DuplicateGroupViewModel(DuplicateGroup group)
     {
